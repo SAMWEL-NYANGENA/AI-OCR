@@ -1,0 +1,911 @@
+{
+  "name": "OCR",
+  "nodes": [
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {}
+          ]
+        },
+        "triggerOn": "specificFolder",
+        "folderToWatch": {
+          "__rl": true,
+          "value": "1gtBdA-oFoMnjlbUlQDyP34EbF2TmjUF8",
+          "mode": "id"
+        },
+        "event": "fileCreated",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDriveTrigger",
+      "typeVersion": 1,
+      "position": [
+        -336,
+        80
+      ],
+      "id": "a5bf5981-3f80-4b7a-baee-1ffd69c54d60",
+      "name": "Google Drive Trigger",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "LfwyO92fBLJC3LP3",
+          "name": "Google Drive account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "chatgpt-4o-latest",
+          "mode": "list",
+          "cachedResultName": "CHATGPT-4O-LATEST"
+        },
+        "responses": {
+          "values": [
+            {
+              "role": "system",
+              "content": "You are a receipt extraction assistant. Analyze the provided receipt image and extract the data into the following strict JSON format. \n\nRules:\n1. Return ONLY valid JSON. Do not include markdown formatting like ```json ... ```.\n2. If a field is missing, use null.\n3. Normalize all dates to YYYY-MM-DD format.\n4. Remove currency symbols ($) from numbers (e.g., convert \"$50.00\" to 50.00).\n\nRequired JSON Structure:\n{\n  \"invoice_number\": \"The invoice or receipt number\",\n  \"date\": \"The date of the transaction\",\n  \"customer_name\": \"The name of the person or company billed (Bill To)\",\n  \"customer_address\": \"The address of the bill to entity\",\n  \"tax_amount\": \"The total tax amount (0 if none)\",\n  \"line_items\": [\n    {\n      \"description\": \"Item name or description\",\n      \"unit_price\": \"Price per unit (number only)\",\n      \"quantity\": \"Quantity purchased (number only)\",\n      \"line_total\": \"Total for this line item (number only)\"\n    }\n  ]\n}"
+            },
+            {
+              "content": "={{ $json['0'].content[0].text }}"
+            }
+          ]
+        },
+        "builtInTools": {},
+        "options": {
+          "textFormat": {
+            "textOptions": {
+              "type": "json_object"
+            }
+          }
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 2.1,
+      "position": [
+        560,
+        -16
+      ],
+      "id": "be65b758-a73b-46ce-928b-8e60bba9642c",
+      "name": "Message a model",
+      "credentials": {
+        "openAiApi": {
+          "id": "g8bqHVV9AuzjHV9E",
+          "name": "OpenAi account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "=output[0].content[0].text.line_items",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        912,
+        -16
+      ],
+      "id": "8b8d2418-c3f3-4e7b-b7af-56186c458c8f",
+      "name": "Split Out"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1cXTV3-hM1xX2zPZ_RBF21hJXdoXocd5Di_dKXFuUeok",
+          "mode": "list",
+          "cachedResultName": "vapi_agent",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1cXTV3-hM1xX2zPZ_RBF21hJXdoXocd5Di_dKXFuUeok/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 769173387,
+          "mode": "list",
+          "cachedResultName": "Sheet2",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1cXTV3-hM1xX2zPZ_RBF21hJXdoXocd5Di_dKXFuUeok/edit#gid=769173387"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "description": "={{ $json.description }}",
+            "Unit_price": "={{ $json.unit_price }}",
+            "Quantity": "={{ $json.quantity }}",
+            "Line_total": "={{ $json.line_total }}",
+            "Invoice_number": "={{ $('Message a model').item.json.output[0].content[0].text.invoice_number }}",
+            "Date": "={{ $('Message a model').item.json.output[0].content[0].text.date }}",
+            "customer_name": "={{ $('Message a model').item.json.output[0].content[0].text.customer_name }}",
+            "customer_address": "={{ $('Message a model').item.json.output[0].content[0].text.customer_address }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "description",
+              "displayName": "description",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Unit_price",
+              "displayName": "Unit_price",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Quantity",
+              "displayName": "Quantity",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Line_total",
+              "displayName": "Line_total",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Invoice_number",
+              "displayName": "Invoice_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Date",
+              "displayName": "Date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "customer_name",
+              "displayName": "customer_name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "customer_address",
+              "displayName": "customer_address",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1136,
+        -16
+      ],
+      "id": "d05db0a7-5098-4e51-92f5-83f1f561242d",
+      "name": "Append row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "bdvU9wuapJDK4Dxl",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "aggregate": "aggregateAllItemData",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.aggregate",
+      "typeVersion": 1,
+      "position": [
+        1360,
+        -16
+      ],
+      "id": "57c3772b-113d-4bb9-ab85-ca0c09e32359",
+      "name": "Aggregate"
+    },
+    {
+      "parameters": {
+        "sendTo": "samwelnyangena90@gmail.com",
+        "subject": "Invoice processed",
+        "emailType": "text",
+        "message": "={{ $json.emailBody }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        2032,
+        80
+      ],
+      "id": "434d7901-662a-4e51-b4b1-361b2fae828b",
+      "name": "Send a message",
+      "webhookId": "40c4f88b-6515-43f9-a112-662f9b26418f",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "1qdYhnXP8N3M40Tg",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const items = $json.data;\n\nlet body = `Invoice Number: ${items[0].Invoice_number}\nDate: ${items[0].Date}\nCustomer: ${items[0].customer_name}\nAddress: ${items[0].customer_address}\n\nItems:\n`;\n\nlet grandTotal = 0;\n\nfor (const item of items) {\n  body += `\n- ${item.description}\n  Unit Price: ${item.Unit_price}\n  Quantity: ${item.Quantity}\n  Line Total: ${item.Line_total}\n`;\n  grandTotal += item.Line_total;\n}\n\nbody += `\n\nGrand Total: ${grandTotal}\n`;\n\nreturn [{ json: { emailBody: body } }];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1584,
+        -16
+      ],
+      "id": "470c50b9-643d-40e6-a1d5-084ddc6c1180",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "operation": "pdf",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1.1,
+      "position": [
+        336,
+        176
+      ],
+      "id": "e641b296-9434-4331-b249-14a1cc3a078e",
+      "name": "Extract from File"
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "chatgpt-4o-latest",
+          "mode": "list",
+          "cachedResultName": "CHATGPT-4O-LATEST"
+        },
+        "responses": {
+          "values": [
+            {
+              "role": "system",
+              "content": "You are a receipt extraction assistant. Analyze the provided receipt image and extract the data into the following strict JSON format. \n\nRules:\n1. Return ONLY valid JSON. Do not include markdown formatting like ```json ... ```.\n2. If a field is missing, use null.\n3. Normalize all dates to YYYY-MM-DD format.\n4. Remove currency symbols ($) from numbers (e.g., convert \"$50.00\" to 50.00).\n\nRequired JSON Structure:\n{\n  \"invoice_number\": \"The invoice or receipt number\",\n  \"date\": \"The date of the transaction\",\n  \"customer_name\": \"The name of the person or company billed (Bill To)\",\n  \"customer_address\": \"The address of the bill to entity\",\n  \"tax_amount\": \"The total tax amount (0 if none)\",\n  \"line_items\": [\n    {\n      \"description\": \"Item name or description\",\n      \"unit_price\": \"Price per unit (number only)\",\n      \"quantity\": \"Quantity purchased (number only)\",\n      \"line_total\": \"Total for this line item (number only)\"\n    }\n  ]\n}"
+            },
+            {
+              "content": "={{ $json.text }}"
+            }
+          ]
+        },
+        "builtInTools": {},
+        "options": {
+          "textFormat": {
+            "textOptions": {
+              "type": "json_object"
+            }
+          }
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 2.1,
+      "position": [
+        560,
+        176
+      ],
+      "id": "2079a7fc-6552-438b-9632-a19ae04ded09",
+      "name": "Message a model1",
+      "credentials": {
+        "openAiApi": {
+          "id": "g8bqHVV9AuzjHV9E",
+          "name": "OpenAi account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "output[0].content[0].text.line_items",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        912,
+        176
+      ],
+      "id": "c68e6f2b-b8a3-442c-bf32-96f6ee8bd666",
+      "name": "Split Out1"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1cXTV3-hM1xX2zPZ_RBF21hJXdoXocd5Di_dKXFuUeok",
+          "mode": "list",
+          "cachedResultName": "vapi_agent",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1cXTV3-hM1xX2zPZ_RBF21hJXdoXocd5Di_dKXFuUeok/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 769173387,
+          "mode": "list",
+          "cachedResultName": "Sheet2",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1cXTV3-hM1xX2zPZ_RBF21hJXdoXocd5Di_dKXFuUeok/edit#gid=769173387"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "description": "={{ $json.description }}",
+            "Unit_price": "={{ $json.unit_price }}",
+            "Quantity": "={{ $json.quantity }}",
+            "Line_total": "={{ $json.line_total }}",
+            "Invoice_number": "={{ $('Message a model1').item.json.output[0].content[0].text.invoice_number }}",
+            "Date": "={{ $('Message a model1').item.json.output[0].content[0].text.date }}",
+            "customer_name": "={{ $('Message a model1').item.json.output[0].content[0].text.customer_name }}",
+            "customer_address": "={{ $('Message a model1').item.json.output[0].content[0].text.customer_address }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "description",
+              "displayName": "description",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Unit_price",
+              "displayName": "Unit_price",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Quantity",
+              "displayName": "Quantity",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Line_total",
+              "displayName": "Line_total",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Invoice_number",
+              "displayName": "Invoice_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Date",
+              "displayName": "Date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "customer_name",
+              "displayName": "customer_name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "customer_address",
+              "displayName": "customer_address",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1136,
+        176
+      ],
+      "id": "1a6e5d16-dc1f-4795-9b5c-a20812b91b23",
+      "name": "Append row in sheet1",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "bdvU9wuapJDK4Dxl",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "aggregate": "aggregateAllItemData",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.aggregate",
+      "typeVersion": 1,
+      "position": [
+        1360,
+        176
+      ],
+      "id": "fc852a06-fcc5-4010-ae82-592990610f94",
+      "name": "Aggregate1"
+    },
+    {
+      "parameters": {
+        "jsCode": "const items = $json.data;\n\nlet body = `Invoice Number: ${items[0].Invoice_number}\nDate: ${items[0].Date}\nCustomer: ${items[0].customer_name}\nAddress: ${items[0].customer_address}\n\nItems:\n`;\n\nlet grandTotal = 0;\n\nfor (const item of items) {\n  body += `\n- ${item.description}\n  Unit Price: ${item.Unit_price}\n  Quantity: ${item.Quantity}\n  Line Total: ${item.Line_total}\n`;\n  grandTotal += item.Line_total;\n}\n\nbody += `\n\nGrand Total: ${grandTotal}\n`;\n\nreturn [{ json: { emailBody: body } }];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1584,
+        176
+      ],
+      "id": "f9b89604-b643-48c1-975b-44b5842618c6",
+      "name": "Code in JavaScript1"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        1808,
+        80
+      ],
+      "id": "4545365a-1589-463c-8f0a-4fe8cdaa722e",
+      "name": "Merge"
+    },
+    {
+      "parameters": {
+        "operation": "download",
+        "fileId": {
+          "__rl": true,
+          "value": "={{ $json.id }}",
+          "mode": "id"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        -112,
+        80
+      ],
+      "id": "15839e72-e22c-42e5-8c1b-0c8f70361d19",
+      "name": "Download file1",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "LfwyO92fBLJC3LP3",
+          "name": "Google Drive account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.mimeType }}",
+                    "rightValue": "image/jpeg",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "588d355e-fb65-48dd-831e-061ddf305c5f"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "image"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "f6016224-bba1-4471-a8ed-a518e212779a",
+                    "leftValue": "={{ $json.mimeType }}",
+                    "rightValue": "application/pdf",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "pdf"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.4,
+      "position": [
+        112,
+        80
+      ],
+      "id": "f3f49f47-2068-4e7f-80f2-144856770b75",
+      "name": "Switch1"
+    },
+    {
+      "parameters": {
+        "resource": "image",
+        "operation": "analyze",
+        "modelId": {
+          "__rl": true,
+          "value": "gpt-4o-mini",
+          "mode": "list",
+          "cachedResultName": "GPT-4O-MINI"
+        },
+        "text": "pull out all the text from this image",
+        "inputType": "base64",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 2.1,
+      "position": [
+        336,
+        -16
+      ],
+      "id": "afcc642c-0514-4546-99a6-c1e0de0e2599",
+      "name": "Analyze image1",
+      "credentials": {
+        "openAiApi": {
+          "id": "0POol7EJUVWrnmTt",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "This OCR workflow fetches receipts and invoices from a google drive folder, uses AI Image models to extract all the fields from the images and logs the structured data into google sheets. To run the workflow, provide your own  OpenAI api key, google auth creds.",
+        "height": 80,
+        "width": 640,
+        "color": 3
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        80,
+        -160
+      ],
+      "typeVersion": 1,
+      "id": "aab7909e-552c-4eeb-8471-23c2d06450bf",
+      "name": "Sticky Note"
+    }
+  ],
+  "pinData": {
+    "Message a model": [
+      {
+        "json": {
+          "output": [
+            {
+              "id": "msg_0145307c677806400069577fb4960c81938960797bd05f18da",
+              "type": "message",
+              "status": "completed",
+              "content": [
+                {
+                  "type": "output_text",
+                  "annotations": [],
+                  "logprobs": [],
+                  "text": {
+                    "invoice_number": "52148",
+                    "date": "2020-01-02",
+                    "customer_name": "Dwyane Clark",
+                    "customer_address": "24 Dummy Street Area, Location, Lorem Ipsum, 570xx59x",
+                    "tax_amount": 0,
+                    "line_items": [
+                      {
+                        "description": "Lorem Ipsum Dolor",
+                        "unit_price": 50,
+                        "quantity": 1,
+                        "line_total": 50
+                      },
+                      {
+                        "description": "Pellentesque id neque ligula",
+                        "unit_price": 20,
+                        "quantity": 3,
+                        "line_total": 60
+                      },
+                      {
+                        "description": "Interdum et malesuada fames",
+                        "unit_price": 10,
+                        "quantity": 2,
+                        "line_total": 20
+                      },
+                      {
+                        "description": "Vivamus volutpat faucibus",
+                        "unit_price": 90,
+                        "quantity": 1,
+                        "line_total": 90
+                      }
+                    ]
+                  }
+                }
+              ],
+              "role": "assistant"
+            }
+          ]
+        },
+        "pairedItem": {
+          "item": 0
+        }
+      }
+    ]
+  },
+  "connections": {
+    "Google Drive Trigger": {
+      "main": [
+        [
+          {
+            "node": "Download file1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Message a model": {
+      "main": [
+        [
+          {
+            "node": "Split Out",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split Out": {
+      "main": [
+        [
+          {
+            "node": "Append row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append row in sheet": {
+      "main": [
+        [
+          {
+            "node": "Aggregate",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aggregate": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Extract from File": {
+      "main": [
+        [
+          {
+            "node": "Message a model1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Message a model1": {
+      "main": [
+        [
+          {
+            "node": "Split Out1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split Out1": {
+      "main": [
+        [
+          {
+            "node": "Append row in sheet1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append row in sheet1": {
+      "main": [
+        [
+          {
+            "node": "Aggregate1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aggregate1": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript1": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Download file1": {
+      "main": [
+        [
+          {
+            "node": "Switch1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch1": {
+      "main": [
+        [
+          {
+            "node": "Analyze image1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Extract from File",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Analyze image1": {
+      "main": [
+        [
+          {
+            "node": "Message a model",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "availableInMCP": false
+  },
+  "versionId": "25f045d8-f85c-4a9a-8c43-caacefdbe023",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "f44c52069e0a8ae760a68fb17b961c83dc080614ab91d3f795f1ee6de74f52da"
+  },
+  "id": "BrtZwjzM1OMGlJiy",
+  "tags": []
+}
